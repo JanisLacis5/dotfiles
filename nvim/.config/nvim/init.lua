@@ -116,10 +116,3 @@ require('plugins.conform')
 -- require('plugins.telescope')
 
 vim.cmd.colorscheme("catppuccin") -- dracula | catppuccin
-
-vim.api.nvim_create_autocmd("BufWritePost", {
-    pattern = "*.cpp",
-    callback = function()
-        vim.system({"make", "-C", "build", "format"})
-    end,
-})

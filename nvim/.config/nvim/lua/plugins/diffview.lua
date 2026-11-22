@@ -7,6 +7,13 @@ require("diffview").setup({
     end,
   },
 
+  keymaps = {
+    view = {
+      { "n", "gzc", "zM", { remap = true, desc = "Collapse unchanged lines" } },
+      { "n", "gzo", "zR", { remap = true, desc = "Expand unchanged lines" } },
+    },
+  },
+
   view = {
     default = {
       disable_diagnostics = true,
