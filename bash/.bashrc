@@ -138,3 +138,10 @@ export PATH=/home/janis/.opencode/bin:$PATH
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 eval "$(fzf --bash)"
 export JANISNVIM_TOKEN="5795049489020ef60a980644ab4eeb0c9c72484d280fe0799f5cb75102e24ffc"
+
+smart_bash=/home/janis/dev/smart_tab/build/release/bash-5.2.21/bash
+if [[ $- == *i* && -z ${BASH_EXECUTION_STRING+x} && -x $smart_bash && ! $BASH -ef $smart_bash ]]; then
+    exec "$smart_bash" -i
+fi
+unset smart_bash
+[[ $BASH -ef /home/janis/dev/smart_tab/build/release/bash-5.2.21/bash ]] && bind "set smart-tab on"
