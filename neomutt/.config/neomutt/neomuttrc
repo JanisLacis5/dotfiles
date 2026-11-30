@@ -40,6 +40,7 @@ set edit_headers = yes
 set signature = "~/.config/neomutt/signature"
 set sig_dashes = no
 set fast_reply = no
+set abort_key = "<Esc>"
 set abort_nosubject = ask-yes
 set abort_unmodified = yes
 set attribution = "On %d, %n wrote:"
@@ -77,6 +78,9 @@ set use_threads = threads
 # Latest activity first; chronological siblings with parents above replies.
 set sort = "reverse-last-date"
 set sort_aux = "date"
+# Keep netdev patches ordered by submission date across replies.
+folder-hook '/[Nn][Ee][Tt][Dd][Ee][Vv]/?$' 'set sort=reverse-date'
+folder-hook !'/[Nn][Ee][Tt][Dd][Ee][Vv]/?$' 'set sort=reverse-last-date'
 set sort_re = yes
 # Use References/In-Reply-To, not matching subjects (e.g. netdev patches).
 set strict_threads = yes
