@@ -1,0 +1,28 @@
+[core]
+	autocrlf = input
+	pager = delta
+	editor = nvim
+[user]
+	name = Janis Edvarts Lacis
+	email = janislacis06@gmail.com
+[credential]
+	helper = cache
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+[merge]
+	conflictstyle = zdiff3
+[sendemail]
+	smtpServer = smtp.gmail.com
+	smtpServerPort = 587
+	smtpEncryption = tls
+	smtpUser = janislacis06@gmail.com
+	from = Janis Edvarts Lacis <janislacis06@gmail.com>
+[alias]
+    fix = "!f() { \
+        target=$(git log --oneline | fzf | cut -d' ' -f1); \
+        [ -n \"$target\" ] || return 1; \
+        git commit --fixup=\"$target\" && \
+        GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash \"$target^\"; \
+    }; f"
