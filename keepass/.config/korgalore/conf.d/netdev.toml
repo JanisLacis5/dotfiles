@@ -1,0 +1,6 @@
+[feeds.netdev]
+url = 'https://lore.kernel.org/netdev'
+
+[deliveries.netdev]
+feed = 'netdev'
+target = 'gmail'

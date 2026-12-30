@@ -3,5 +3,10 @@ Description=Korgalore mailing list sync
 
 [Service]
 Type=oneshot
-ExecStart=/home/janis/.local/bin/kgl pull
+UMask=0077
+RuntimeDirectory=korgalore
+RuntimeDirectoryMode=0700
+ExecCondition=%h/.config/neomutt/netdev-auth ready
+ExecStartPre=/bin/sh -ec '"%h/.config/neomutt/netdev-auth" get > "%t/korgalore/imap-password"'
+ExecStart=%h/.local/bin/kgl pull
 

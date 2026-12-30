@@ -62,6 +62,8 @@ bind index m mail
 
 # Refresh mailbox
 bind index,pager <F5> sync-mailbox
+macro index,pager <F6> "<shell-escape>~/.config/neomutt/netdev-auth refresh<Enter>" \
+  "Refresh netdev from lore and Gmail"
 
 # Sidebar navigation
 bind index,pager <Tab> sidebar-next

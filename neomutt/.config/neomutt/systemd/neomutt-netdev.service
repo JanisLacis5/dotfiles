@@ -1,0 +1,10 @@
+[Unit]
+Description=Synchronize the Gmail netdev label
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecCondition=%h/.config/neomutt/netdev-auth ready
+ExecStart=%h/.local/bin/mbsync -c %h/.config/neomutt-private/netdev.mbsyncrc netdev
+ExecStartPost=/usr/bin/touch %h/Mail/netdev/.sync-complete
+ExecStartPost=%h/.local/bin/notmuch --config=%h/.config/neomutt-private/netdev.notmuch new --quiet

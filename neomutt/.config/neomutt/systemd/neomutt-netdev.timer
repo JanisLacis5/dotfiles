@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Gmail for netdev mail every two minutes
+
+[Timer]
+OnStartupSec=30s
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

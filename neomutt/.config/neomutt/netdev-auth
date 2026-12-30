@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+umask 077
+private="${XDG_CONFIG_HOME:-$HOME/.config}/neomutt-private"
+account=$(cat "$private/gmail-user")
+collection=default
+application=neomutt-netdev
+locked=$(busctl --user get-property org.freedesktop.secrets \
+    /org/freedesktop/secrets/aliases/default org.freedesktop.Secret.Collection Locked)
+if [ "$locked" = 'b true' ]; then
+    collection=session
+    # secret-tool lookup searches all collections, including the locked one.
+    application=neomutt-netdev-session
+fi
+
+lookup() {
+    secret-tool lookup application "$application" username "$account"
+}
+refresh() {
+    systemctl --user start --no-block korgalore.service neomutt-netdev.service
+}
+unlock() {
+    password=$("$private/gmail-keepass" </dev/tty)
+    test -n "$password"
+    printf '%s' "$password" |
+        secret-tool store --collection="$collection" --label="NeoMutt netdev Gmail" \
+            application "$application" username "$account"
+    refresh
+}
+case ${1:-} in
+    unlock) unlock ;;
+    refresh) if test -n "$(lookup)"; then refresh; else unlock; fi ;;
+    ready) test -n "$(lookup)" ;;
+    get) password=$(lookup); test -n "$password"; printf '%s\n' "$password" ;;
+    *)
+        host= user= type=
+        while [ "$#" -ge 2 ]; do
+            case $1 in
+                --hostname) host=$2 ;;
+                --username) user=$2 ;;
+                --type) type=$2 ;;
+                *) exit 1 ;;
+            esac
+            shift 2
+        done
+        case "$type/$host" in
+            imap/imap.gmail.com|imaps/imap.gmail.com|smtp/smtp.gmail.com|smtps/smtp.gmail.com) ;;
+            *) exit 1 ;;
+        esac
+        test "$#" -eq 0 && test "$user" = "$account" || exit 1
+        password=$(lookup) || password=
+        if [ -z "$password" ]; then
+            unlock
+        fi
+        test -n "$password"
+        printf 'password: %s\n' "$password"
+        ;;
+esac

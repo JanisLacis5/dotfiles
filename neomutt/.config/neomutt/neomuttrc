@@ -35,7 +35,8 @@ set reverse_name = yes
 set reverse_realname = no
 set include = yes
 set forward_quote = yes
-set text_flowed = yes
+# Fixed-format text preserves indentation and trailing spaces in inline patches.
+set text_flowed = no
 set edit_headers = yes
 set signature = "~/.config/neomutt/signature"
 set sig_dashes = no
@@ -55,9 +56,8 @@ set thorough_search = yes
 # -----------------------------------------------------------------------------
 set sidebar_visible = yes
 set sidebar_width = 28
-set sidebar_short_path = yes
-set sidebar_folder_indent = yes
-set sidebar_indent_string = "  "
+set sidebar_short_path = no
+set sidebar_folder_indent = no
 set sidebar_divider_char = "│"
 set sidebar_format = "%D%* %?N?%N/?%S"
 set mail_check_stats = yes
@@ -79,8 +79,8 @@ set use_threads = threads
 set sort = "reverse-last-date"
 set sort_aux = "date"
 # Keep netdev patches ordered by submission date across replies.
-folder-hook '/[Nn][Ee][Tt][Dd][Ee][Vv]/?$' 'set sort=reverse-date'
-folder-hook !'/[Nn][Ee][Tt][Dd][Ee][Vv]/?$' 'set sort=reverse-last-date'
+folder-hook '/[Nn][Ee][Tt][Dd][Ee][Vv]/?([?].*)?$' 'set sort=reverse-date'
+folder-hook !'/[Nn][Ee][Tt][Dd][Ee][Vv]/?([?].*)?$' 'set sort=reverse-last-date'
 set sort_re = yes
 # Use References/In-Reply-To, not matching subjects (e.g. netdev patches).
 set strict_threads = yes
@@ -91,7 +91,8 @@ set duplicate_threads = yes
 # Index: status, date, sender, subject, size
 set date_format = "%d %b %H:%M"
 set index_format = "%4C %Z  %D  %-22.22F  %s %> %?M?%M ?%?l?%4l?"
-set status_format = " %f  %m messages  %n new  %?p?%p postponed  ?%?d?%d deleted  ?%>  %P "
+# Counting postponed mail can block the index on a Gmail Drafts request.
+set status_format = " %f  %m messages  %n new  %?d?%d deleted  ?%>  %P "
 set pager_format = " %C/%m  %Z  %D  %-20.20n  %s%*  %P "
 
 # Header display
@@ -112,7 +113,18 @@ set certificate_file = "~/.cache/neomutt/certificates"
 
 # Keep credentials out of this file. See account.example.
 
+mailboxes -label netdev ~/Mail/netdev
 source ~/.config/neomutt-private/account
+startup-hook 'push "<shell-escape>~/.config/neomutt/netdev-auth ready || ~/.config/neomutt/netdev-auth unlock<Enter>"'
+
+# A completed initial sync makes the local list the startup mailbox.
+set nm_default_url = "notmuch://$HOME/Mail/netdev"
+set nm_config_file = "~/.config/neomutt-private/netdev.notmuch"
+bind index,pager <F8> vfolder-from-query-readonly
+source "if test -f ~/Mail/netdev/.sync-complete; then echo 'set spool_file=~/Mail/netdev'; fi |"
+# mbsync renames immutable messages in cur when their flags change.
+folder-hook '/Mail/netdev/?$' 'set maildir_check_cur=yes maildir_header_cache_verify=no header_cache_backend=lmdb header_cache=~/.cache/neomutt/netdev-lmdb/'
+folder-hook !'/Mail/netdev/?$' 'set maildir_check_cur=no maildir_header_cache_verify=yes header_cache_backend=tokyocabinet header_cache=~/.cache/neomutt/headers'
 
 # Show Gmail Primary when opening the configured inbox, not local patch mailboxes.
 folder-hook +INBOX$ 'push "<limit>=/ \"category:primary\"<Enter>"'
