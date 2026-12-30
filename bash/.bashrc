@@ -146,3 +146,4 @@ if [[ $- == *i* && -z ${BASH_EXECUTION_STRING+x} && -x $smart_bash && ! $BASH -e
 fi
 unset smart_bash
 [[ $BASH -ef /home/janis/dev/smart_tab/build/release/bash-5.2.21/bash ]] && bind "set smart-tab on"
+export PATH="$HOME/.local/bin:$PATH"
