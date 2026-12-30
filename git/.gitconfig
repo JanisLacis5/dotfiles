@@ -26,3 +26,12 @@
         git commit --fixup=\"$target\" && \
         GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash \"$target^\"; \
     }; f"
+
+	desc = !git config \"branch.$(git branch --show-current).description\"
+
+    pick = "!f() { \
+        target=$(git log --oneline | fzf --no-sort --layout=reverse \
+            --preview 'git --no-pager show --color=always {1}'); \
+        [ -n \"$target\" ] || return 1; \
+        git show \"${target%% *}\"; \
+    }; f"
